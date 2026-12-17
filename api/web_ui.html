@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skydive Voice Companion</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111317;
+      --panel: #191d24;
+      --border: #2a313d;
+      --text: #eef2f7;
+      --muted: #98a2b3;
+      --accent: #4f8cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      width: min(640px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+    .status.err { color: var(--err); }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1014;
+      color: var(--text);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: 12px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    select, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1014;
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { cursor: pointer; }
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <h1>Skydive Voice Companion</h1>
+      <div id="status" class="status">Checking Kokoro...</div>
+    </div>
+
+    <textarea id="input" placeholder="Paste a Skydive reply and press Return to speak (Shift+Return for a new line)..."></textarea>
+
+    <div class="row">
+      <div class="controls">
+        <select id="engine" title="TTS Engine">
+          <option value="kokoro">Kokoro (Local API)</option>
+          <option value="macos-say">macOS Voice (Preview)</option>
+        </select>
+        <select id="voice" title="Voice"></select>
+        <select id="speed" title="Speed">
+          <option value="0.9">0.9x</option>
+          <option value="1.0">1.0x</option>
+          <option value="1.1">1.1x</option>
+          <option value="1.2">1.2x</option>
+          <option value="1.35">1.35x</option>
+          <option value="1.5">1.5x</option>
+          <option value="1.75" selected>1.75x</option>
+          <option value="2.0">2x</option>
+        </select>
+      </div>
+      <div class="controls">
+        <button id="stopBtn" class="secondary" type="button">Stop</button>
+        <button id="speakBtn" class="primary" type="button">Speak</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label><input id="incremental" type="checkbox" checked /> Incremental queue</label>
+      <label><input id="clean" type="checkbox" checked /> Clean markdown</label>
+    </div>
+
+    <div id="message" class="hint">Return to speak/queue. Shift+Return for newline. Esc to stop and clear queue.</div>
+  </main>
+
+  <script>
+    const inputEl = document.getElementById("input");
+    const engineEl = document.getElementById("engine");
+    const voiceEl = document.getElementById("voice");
+    const speedEl = document.getElementById("speed");
+    const incrementalEl = document.getElementById("incremental");
+    const cleanEl = document.getElementById("clean");
+    const statusEl = document.getElementById("status");
+    const messageEl = document.getElementById("message");
+
+    let voiceCatalog = { kokoro: [], macos_say: [] };
+    let sendChain = Promise.resolve();
+    let stopEpoch = 0;
+
+    function renderVoices() {
+      const list = engineEl.value === "kokoro" ? voiceCatalog.kokoro : voiceCatalog.macos_say;
+      voiceEl.innerHTML = "";
+      for (const v of list) {
+        const opt = document.createElement("option");
+        opt.value = v.id;
+        opt.textContent = v.label;
+        voiceEl.appendChild(opt);
+      }
+    }
+
+    async function refreshStatus() {
+      try {
+        const [healthRes, voicesRes] = await Promise.all([fetch("/health"), fetch("/voices")]);
+        const health = await healthRes.json();
+        voiceCatalog = await voicesRes.json();
+        renderVoices();
+        if (health.kokoro && health.kokoro.reachable) {
+          statusEl.textContent = "Kokoro ready";
+          statusEl.className = "status ok";
+        } else {
+          statusEl.textContent = "Kokoro offline (port 8880)";
+          statusEl.className = "status warn";
+        }
+      } catch (err) {
+        statusEl.textContent = "Local API unreachable";
+        statusEl.className = "status err";
+      }
+    }
+
+    function speak() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      const incremental = incrementalEl.checked;
+      const mode = incremental ? "queue" : "replace";
+      if (incremental) {
+        inputEl.value = "";
+      } else {
+        stopEpoch += 1;
+      }
+      const myEpoch = stopEpoch;
+      messageEl.textContent = incremental ? "Queueing part..." : "Speaking...";
+
+      sendChain = sendChain.then(async () => {
+        if (myEpoch !== stopEpoch) return;
+        try {
+          const res = await fetch("/speak", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text,
+              engine: engineEl.value,
+              voice: voiceEl.value,
+              speed: parseFloat(speedEl.value),
+              clean_markdown: cleanEl.checked,
+              mode,
+              chunked: incremental,
+              play: true,
+            }),
+          });
+          const data = await res.json();
+          if (myEpoch !== stopEpoch) return;
+          if (!res.ok) {
+            messageEl.textContent = data.error || "Speech failed.";
+            return;
+          }
+          if (mode === "queue") {
+            if (data.skipped_duplicate) {
+              messageEl.textContent = `Skipped duplicate (queue: ${data.queue_depth})`;
+            } else {
+              const count = (data.enqueued_chunks || []).length;
+              messageEl.textContent = `Queued ${count} part${count === 1 ? "" : "s"} (queue: ${data.queue_depth})`;
+            }
+          } else {
+            messageEl.textContent = `Spoken via ${data.engine} (${data.latency_ms} ms)`;
+            inputEl.select();
+          }
+        } catch (err) {
+          messageEl.textContent = "Could not reach local API.";
+        }
+      });
+    }
+
+    async function stopSpeech() {
+      stopEpoch += 1;
+      const res = await fetch("/stop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const data = await res.json();
+      messageEl.textContent = data.cancelled_chunks > 0
+        ? `Stopped (cancelled ${data.cancelled_chunks} queued).`
+        : "Stopped.";
+    }
+
+    engineEl.addEventListener("change", renderVoices);
+    document.getElementById("speakBtn").addEventListener("click", speak);
+    document.getElementById("stopBtn").addEventListener("click", stopSpeech);
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        speak();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        stopSpeech();
+      }
+    });
+
+    refreshStatus();
+    inputEl.focus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Python & venv
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment & local secrets
+.env
+.env.*
+
+# Model weights (~337 MB, downloaded via scripts/setup_kokoro.sh)
+models/
+
+# Compiled macOS app and Swift helper binaries
+build/
+
+# Local runtime state, logs, PIDs, and SQLite usage DB
+data/
+.*.log
+.*.pid
+.bridge-status.txt
+.DS_Store

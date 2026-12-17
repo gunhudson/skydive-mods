@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skydive Usage & Idle Timeout Evaluator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1217;
+      --card: #171c24;
+      --border: #27303f;
+      --text: #eef2f7;
+      --muted: #98a2b3;
+      --accent: #4f8cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 10px 0; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .pill.live { color: var(--ok); border-color: rgba(34,197,94,0.4); }
+    .pill.idle { color: var(--warn); border-color: rgba(245,158,11,0.4); }
+    .pill.off { color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    select, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1015;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.danger {
+      background: rgba(239,68,68,0.16);
+      border-color: rgba(239,68,68,0.5);
+      color: #fca5a5;
+      cursor: pointer;
+    }
+    label {
+      font-size: 13px;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .note {
+      font-size: 13px;
+      color: #dbeafe;
+      background: rgba(79,140,255,0.12);
+      border: 1px solid rgba(79,140,255,0.3);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    tr.rec { background: rgba(34,197,94,0.10); }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag.ok { background: rgba(34,197,94,0.18); color: var(--ok); }
+    .tag.warn { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .tag.err { background: rgba(239,68,68,0.18); color: var(--err); }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Skydive Usage & Idle Timeout Evaluator</h1>
+        <div class="muted">Use your Hammerspoon toggle hotkey to start or stop Skydive. Privacy: stores only state timings, never text or audio.</div>
+      </div>
+      <div id="livePill" class="pill off">Skydive: Off</div>
+    </div>
+
+    <section class="card">
+      <h2>Auto-Idle Control</h2>
+      <div class="controls">
+        <label>
+          <input id="autoStopEnabled" type="checkbox" />
+          Enable automatic idle shutoff (off = Record &amp; Evaluate only)
+        </label>
+        <select id="idleTimeout">
+          <option value="120">2 min idle</option>
+          <option value="180">3 min idle</option>
+          <option value="240">4 min idle</option>
+          <option value="300" selected>5 min idle</option>
+          <option value="480">8 min idle</option>
+          <option value="600">10 min idle</option>
+        </select>
+        <select id="hidIdle">
+          <option value="0">Any Mac activity</option>
+          <option value="30">Require 30s Mac idle</option>
+          <option value="60" selected>Require 60s Mac idle</option>
+          <option value="120">Require 2m Mac idle</option>
+        </select>
+        <button id="saveCfg" class="primary" type="button">Save</button>
+        <button id="stopSkydive" class="danger" type="button">Stop Skydive Now</button>
+        <span id="cfgMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="stat-label">7-Day Listening Time</div>
+        <div id="statTotal" class="stat-val">0.0 m</div>
+        <div id="statSessions" class="stat-sub">0 sessions</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Active vs Idle</div>
+        <div id="statEff" class="stat-val">0%</div>
+        <div id="statSplit" class="stat-sub">0.0 m active / 0.0 m idle</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Idle Saved (Auto-Stops)</div>
+        <div id="statSaved" class="stat-val">0.0 m</div>
+        <div id="statStops" class="stat-sub">0 auto-stops</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">In-Session Pauses</div>
+        <div id="statMaxPause" class="stat-val">0s</div>
+        <div id="statMedPause" class="stat-sub">median 0s</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Timeout Efficiency Evaluator (Last 7 Days)</h2>
+      <div id="recNote" class="note">Loading recorded data...</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Timeout</th>
+            <th>Projected Idle Saved</th>
+            <th>False Cuts (In-Session)</th>
+            <th>False-Cut Rate</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody id="evalBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Recent Skydive Sessions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Started</th>
+            <th>Start Trigger</th>
+            <th>Stop Reason</th>
+            <th>Active</th>
+            <th>Idle Listening</th>
+            <th>Longest Pause</th>
+            <th>Trailing Idle</th>
+          </tr>
+        </thead>
+        <tbody id="sessionsBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const livePill = document.getElementById("livePill");
+    const autoStopEl = document.getElementById("autoStopEnabled");
+    const idleTimeoutEl = document.getElementById("idleTimeout");
+    const hidIdleEl = document.getElementById("hidIdle");
+    const cfgMsg = document.getElementById("cfgMsg");
+    let configLoaded = false;
+
+    function fmtSec(s) {
+      if (!s || s < 1) return "0s";
+      if (s < 60) return `${Math.round(s)}s`;
+      const m = Math.floor(s / 60);
+      const r = Math.round(s % 60);
+      return r ? `${m}m ${r}s` : `${m}m`;
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts * 1000);
+      return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("/usage/summary?days=7");
+        const data = await res.json();
+        const live = data.live || {};
+        const totals = data.totals || {};
+        const pauses = data.pause_stats || {};
+
+        if (!configLoaded && live.config) {
+          autoStopEl.checked = !!live.config.auto_stop_enabled;
+          idleTimeoutEl.value = String(live.config.idle_timeout_seconds || 300);
+          hidIdleEl.value = String(live.config.require_hid_idle_seconds ?? 60);
+          configLoaded = true;
+        }
+
+        if (!live.session_active) {
+          livePill.textContent = "Skydive: Off";
+          livePill.className = "pill off";
+        } else if (live.state === "listening_idle") {
+          livePill.textContent = `Skydive: Listening idle (${fmtSec(live.current_idle_streak_s)})`;
+          livePill.className = "pill idle";
+        } else {
+          livePill.textContent = `Skydive: ${live.state} (${fmtSec(live.session_active_s)} active)`;
+          livePill.className = "pill live";
+        }
+
+        document.getElementById("statTotal").textContent = `${totals.total_listening_min} m`;
+        document.getElementById("statSessions").textContent = `${totals.sessions_count} sessions (${totals.completed_sessions} completed)`;
+        document.getElementById("statEff").textContent = `${totals.efficiency_pct}%`;
+        document.getElementById("statSplit").textContent = `${totals.active_min} m active / ${totals.idle_listening_min} m idle`;
+        document.getElementById("statSaved").textContent = `${totals.estimated_saved_min} m`;
+        document.getElementById("statStops").textContent = `${totals.auto_stops} auto-stops`;
+        document.getElementById("statMaxPause").textContent = fmtSec(pauses.max_pause_s);
+        document.getElementById("statMedPause").textContent = `median ${fmtSec(pauses.median_pause_s)} (${pauses.between_turns_count} gaps)`;
+        document.getElementById("recNote").textContent = data.recommendation_note || "";
+
+        const evalBody = document.getElementById("evalBody");
+        evalBody.replaceChildren();
+        for (const row of (data.timeout_evaluation || [])) {
+          const tr = document.createElement("tr");
+          if (row.recommended) tr.className = "rec";
+
+          const tdLabel = document.createElement("td");
+          const strong = document.createElement("strong");
+          strong.textContent = String(row.label ?? "");
+          tdLabel.appendChild(strong);
+          tr.appendChild(tdLabel);
+
+          const tdSaved = document.createElement("td");
+          tdSaved.textContent = `${row.projected_saved_min} min`;
+          tr.appendChild(tdSaved);
+
+          const tdCuts = document.createElement("td");
+          tdCuts.textContent = String(row.false_cuts ?? 0);
+          tr.appendChild(tdCuts);
+
+          const tdRate = document.createElement("td");
+          tdRate.textContent = `${row.false_cut_rate_pct}%`;
+          tr.appendChild(tdRate);
+
+          const tdVerdict = document.createElement("td");
+          const badge = document.createElement("span");
+          if (row.recommended) {
+            badge.className = "tag ok";
+            badge.textContent = "Recommended";
+          } else if (row.false_cuts > 0) {
+            badge.className = "tag warn";
+            badge.textContent = `${row.false_cuts} cut(s)`;
+          } else {
+            badge.className = "tag ok";
+            badge.textContent = "Clean";
+          }
+          tdVerdict.appendChild(badge);
+          tr.appendChild(tdVerdict);
+
+          evalBody.appendChild(tr);
+        }
+
+        const sessionsBody = document.getElementById("sessionsBody");
+        sessionsBody.replaceChildren();
+        const sessions = data.recent_sessions || [];
+        if (!sessions.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 7;
+          td.className = "muted";
+          td.textContent = "No sessions recorded yet. Start a Skydive session to begin tracking.";
+          tr.appendChild(td);
+          sessionsBody.appendChild(tr);
+        } else {
+          for (const s of sessions) {
+            const tr = document.createElement("tr");
+            const vals = [
+              fmtTime(s.started_at),
+              String(s.start_trigger ?? ""),
+              String(s.stop_reason ?? ""),
+              fmtSec(s.active_s),
+              fmtSec(s.idle_s),
+              fmtSec(s.longest_pause_s),
+              fmtSec(s.trailing_idle_s),
+            ];
+            for (const v of vals) {
+              const td = document.createElement("td");
+              td.textContent = v;
+              tr.appendChild(td);
+            }
+            sessionsBody.appendChild(tr);
+          }
+        }
+      } catch (err) {
+        livePill.textContent = "API offline";
+        livePill.className = "pill off";
+      }
+    }
+
+    document.getElementById("saveCfg").addEventListener("click", async () => {
+      cfgMsg.textContent = "Saving...";
+      const res = await fetch("/usage/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          auto_stop_enabled: autoStopEl.checked,
+          idle_timeout_seconds: parseInt(idleTimeoutEl.value, 10),
+          require_hid_idle_seconds: parseInt(hidIdleEl.value, 10),
+        }),
+      });
+      if (res.ok) {
+        cfgMsg.textContent = autoStopEl.checked
+          ? `Auto-stop active (${Math.round(idleTimeoutEl.value / 60)}m).`
+          : "Saved (Record & Evaluate mode).";
+      } else {
+        cfgMsg.textContent = "Save failed.";
+      }
+      refresh();
+    });
+
+    document.getElementById("stopSkydive").addEventListener("click", async () => {
+      cfgMsg.textContent = "Stopping Skydive...";
+      const res = await fetch("/skydive/stop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        cfgMsg.textContent = data.error || "Could not stop Skydive (is Hammerspoon running?).";
+        return;
+      }
+      setTimeout(() => { cfgMsg.textContent = ""; refresh(); }, 800);
+    });
+
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>
