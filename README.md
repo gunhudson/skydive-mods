@@ -2,9 +2,9 @@
 
 ## Demo Video (1m 45s with Real Voice & Audio Demos)
 
-[![Watch the Skydive Mods Demo Video](assets/demo-poster.jpg)](https://github.com/gunhudson/skydive-mods/releases/download/v1.0/skydive-mods-demo.mp4)
+[![Watch the Skydive Mods Demo Video](assets/demo-poster.jpg)](https://gun.ac/skydive-demo)
 
-> **[Watch / Download 1080p Demo Video (MP4, 13 MB)](https://github.com/gunhudson/skydive-mods/releases/download/v1.0/skydive-mods-demo.mp4)** — includes real local Kokoro-82M (1.75x) voice output, hands-free voice barge-in, auto-idle quota saver, gentle 75% Spotify ducking, and DoubleMouse blue-pointer drawing.
+> **[Watch 1080p Demo Video Online (1m 45s)](https://gun.ac/skydive-demo)** ([Download MP4, 13 MB](https://github.com/gunhudson/skydive-mods/releases/download/v1.0/skydive-mods-demo.mp4)) — includes real local Kokoro-82M (1.75x) voice output, hands-free voice barge-in, auto-idle quota saver, gentle 75% Spotify ducking, and DoubleMouse blue-pointer drawing.
 
 A bundle of local macOS add-ons for OpenAI Skydive:
 
