@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Skydive Mods for macOS - Demo Video (1m 45s)</title>
+<meta name="description" content="1080p demo of Skydive Mods for macOS: local Kokoro-82M voice, hands-free voice barge-in, auto-idle quota saver, gentle Spotify ducking, and DoubleMouse blue-pointer drawing." />
+<meta name="theme-color" content="#0b0f17" />
+<meta property="og:type" content="video.other" />
+<meta property="og:title" content="Skydive Mods for macOS - Demo Video (1m 45s)" />
+<meta property="og:description" content="Local Kokoro-82M voice, hands-free barge-in, auto-idle quota saver, gentle Spotify ducking, and DoubleMouse blue-pointer drawing." />
+<meta property="og:image" content="https://gunhudson.github.io/skydive-mods/demo-poster.jpg" />
+<meta property="og:video" content="https://gunhudson.github.io/skydive-mods/skydive-mods-demo.mp4" />
+<meta property="og:video:type" content="video/mp4" />
+<meta property="og:video:width" content="1920" />
+<meta property="og:video:height" content="1080" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Skydive Mods for macOS - Demo Video" />
+<meta name="twitter:image" content="https://gunhudson.github.io/skydive-mods/demo-poster.jpg" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0b0f17;
+    color: #e6edf7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .links {
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+  }
+  .links a {
+    color: #93b4f5;
+    text-decoration: none;
+  }
+  .links a:hover { text-decoration: underline; }
+  .player-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #05070c;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  }
+  video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #05070c;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #98a4b8;
+  }
+  .speeds {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .speed-btn {
+    background: rgba(255, 255, 255, 0.05);
+    color: #cdd7e6;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .speed-btn.active {
+    background: #2979ff;
+    border-color: #2979ff;
+    color: #fff;
+  }
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .ch {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: #dbe4f2;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .ch:hover {
+    background: rgba(255, 255, 255, 0.075);
+  }
+  .ch.active {
+    background: rgba(41, 121, 255, 0.16);
+    border-color: rgba(41, 121, 255, 0.55);
+    color: #fff;
+  }
+  .ts {
+    font-variant-numeric: tabular-nums;
+    color: #82aaff;
+    font-size: 12px;
+    font-weight: 600;
+    flex: 0 0 auto;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Skydive Mods for macOS (1m 45s Demo)</h1>
+    <nav class="links">
+      <a href="https://github.com/gunhudson/skydive-mods">GitHub Repo</a>
+      <a href="https://gunhudson.github.io/skydive-mods/skydive-mods-demo.mp4" download="skydive-mods-demo.mp4">Download MP4 (13 MB)</a>
+    </nav>
+  </header>
+
+  <div class="player-wrap">
+    <video id="v" controls playsinline preload="metadata" poster="https://gunhudson.github.io/skydive-mods/demo-poster.jpg">
+      <source src="https://gunhudson.github.io/skydive-mods/skydive-mods-demo.mp4" type="video/mp4" />
+      Your browser cannot play HTML5 MP4 video. <a href="https://gunhudson.github.io/skydive-mods/skydive-mods-demo.mp4">Download MP4</a>.
+    </video>
+  </div>
+
+  <div class="controls-bar">
+    <span>Real local Kokoro-82M voice, barge-in, auto-idle quota saver, Spotify ducking &amp; DoubleMouse drawing.</span>
+    <div class="speeds" aria-label="Playback speed">
+      <span>Speed:</span>
+      <button type="button" class="speed-btn active" data-rate="1">1x</button>
+      <button type="button" class="speed-btn" data-rate="1.25">1.25x</button>
+      <button type="button" class="speed-btn" data-rate="1.5">1.5x</button>
+      <button type="button" class="speed-btn" data-rate="2">2x</button>
+    </div>
+  </div>
+
+  <section class="chapters" id="chapters" aria-label="Video chapters"></section>
+</main>
+<script>
+  const chapters = [
+    { t: 0.0,  label: "Skydive Mods for macOS" },
+    { t: 6.8,  label: "Local Kokoro-82M Voice (1.75x)" },
+    { t: 21.7, label: "Hands-Free Voice Barge-In" },
+    { t: 35.6, label: "Auto-Idle Quota Saver" },
+    { t: 49.5, label: "One-Button Toggle & Spotify Ducking" },
+    { t: 69.7, label: "DoubleMouse Blue-Pointer Drawing" },
+    { t: 85.1, label: "Custom Instructions & Agent Handoff" },
+    { t: 94.4, label: "Free & Open Source on GitHub" }
+  ];
+  const v = document.getElementById("v");
+  const list = document.getElementById("chapters");
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const btns = chapters.map((c, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ch" + (idx === 0 ? " active" : "");
+    b.innerHTML = `<span class="ts">${fmt(c.t)}</span><span>${c.label}</span>`;
+    b.addEventListener("click", () => { v.currentTime = c.t; v.play(); });
+    list.appendChild(b);
+    return b;
+  });
+  v.addEventListener("timeupdate", () => {
+    const cur = v.currentTime;
+    let active = 0;
+    for (let i = 0; i < chapters.length; i++) if (cur >= chapters[i].t - 0.15) active = i;
+    btns.forEach((b, i) => b.classList.toggle("active", i === active));
+  });
+  document.querySelectorAll(".speed-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      v.playbackRate = Number(btn.dataset.rate);
+      document.querySelectorAll(".speed-btn").forEach(x => x.classList.toggle("active", x === btn));
+    });
+  });
+</script>
+</body>
+</html>
