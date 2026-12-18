@@ -1,5 +1,11 @@
 # Skydive Mods for macOS (v1)
 
+## Demo Video (1m 45s with Real Voice & Audio Demos)
+
+[![Watch the Skydive Mods Demo Video](assets/demo-poster.jpg)](https://github.com/gunhudson/skydive-mods/releases/download/v1.0/skydive-mods-demo.mp4)
+
+> **[Watch / Download 1080p Demo Video (MP4, 13 MB)](https://github.com/gunhudson/skydive-mods/releases/download/v1.0/skydive-mods-demo.mp4)** — includes real local Kokoro-82M (1.75x) voice output, hands-free voice barge-in, auto-idle quota saver, gentle 75% Spotify ducking, and DoubleMouse blue-pointer drawing.
+
 A bundle of local macOS add-ons for OpenAI Skydive:
 
 1. **Fast Local Voice Companion (`Kokoro-82M`)** so Skydive can talk back out loud with natural speech, zero gaps between sentences, fast playback (`0.9x` to `2.0x`), and hands-free **Voice Barge-In** (start talking and it stops speaking immediately while keeping Skydive listening).
