@@ -31,7 +31,7 @@ If you hand this repo link to an AI coding agent (Claude Code, Codex, Cursor, et
 1. **Core Voice Companion + Auto-Idle Saver (required):**
    - Ensure Xcode Command Line Tools (`xcode-select --install`) and Python 3.10 to 3.13 (`brew install python@3.12`) are installed.
    - Clone into `~/skydive-mods` and run `./scripts/setup_kokoro.sh` (creates `.venv`, installs pinned `kokoro-onnx` packages, downloads + SHA-256 verifies ~337 MB Kokoro v1.0 models, and builds + signs the 3 native Swift binaries).
-   - Start with `./scripts/start.sh`.
+   - Start with `./scripts/start.sh` (and optionally run `./scripts/install_autostart.sh` to auto-start on Mac login).
 2. **Hammerspoon Mods (optional, needed for auto-idle auto-stop, one-button toggle, Spotify ducking, and drawing):**
    - Install with `brew install --cask hammerspoon` (or from [hammerspoon.org](https://www.hammerspoon.org/)).
    - Add the snippet from `hammerspoon/init_example.lua` to `~/.hammerspoon/init.lua` and reload Hammerspoon.
@@ -92,6 +92,13 @@ Stop everything cleanly with:
 ./scripts/stop.sh
 ```
 
+Want it to start automatically every time you log in to your Mac?
+
+```bash
+./scripts/install_autostart.sh      # installs a user LaunchAgent (use --headless for API+Kokoro only)
+./scripts/uninstall_autostart.sh    # removes it anytime
+```
+
 ### 3. Add the Skydive Custom Instructions
 
 Copy the prompt from [docs/skydive-custom-instructions.md](docs/skydive-custom-instructions.md) into **ChatGPT -> Settings -> Integrations -> Skydive -> Custom instructions -> Edit**.
@@ -135,7 +142,8 @@ Copy the snippet from [hammerspoon/init_example.lua](hammerspoon/init_example.lu
 ### 3. DoubleMouse Blue-Pointer Hold-to-Draw (`hammerspoon/blue_pointer_draw.lua`)
 - If you use [DoubleMouse](https://github.com/franciscoxc/DoubleMouse) ([site](https://franxc.com/doublemouse/)) with a second mouse to point while Skydive drives your main cursor, hold `F19` (configurable) to draw smooth fading red strokes along the blue pointer, and release to stop.
 - Never moves the system mouse, never sends mouse clicks, and swallows the draw key inside `kCGSessionEventTap` before Skydive's keyboard interruption listener sees it.
-- Outside DoubleMouse mode, tapping the same key toggles normal click-drag screen drawing.
+- Includes fading Pen, Arrow, Highlighter, plus stay-on-screen color Pens, Arrows, and Ellipses. Cycle presets with `Ctrl+Opt+Cmd+[` / `]` (or a volume dial while drawing), click the top swatch pill in normal draw mode, and press `Esc` to clear.
+- Outside DoubleMouse mode, tapping the same key (or `Ctrl+Opt+Cmd+D`) toggles normal click-drag screen drawing.
 
 ---
 
