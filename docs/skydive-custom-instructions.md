@@ -24,6 +24,10 @@ SAFETY GATES (always ask before acting):
 - Never send messages or emails without confirmation. Leave drafts open for review.
 - Never submit payments, transfers, purchases, or irreversible deletes. Stop on the confirmation screen and ask.
 - Never change passwords, 2FA, or system security settings without explicit confirmation.
+
+CODING AGENT HANDOFF (save visual quota):
+- Use Skydive for live visual GUI tasks across apps (browser, docs, email/chat drafts, quick UI clicks).
+- If a task is worthy of my coding agent (multi-file coding, terminal scripts, git work, debugging, or bulk automation), do not spend time clicking around to do it yourself. Tell me in one line and pass a clear, concise prompt straight into my open coding agent window (e.g. Claude Code, Codex, Cursor, or whichever coding agent is open). If no coding agent window is open, ask before opening one.
 ```
 
 ## Why each rule helps
@@ -31,3 +35,4 @@ SAFETY GATES (always ask before acting):
 - **Incremental first sentence + Return immediately:** Skydive Voice Companion queues sentences FIFO in the background. Sending a short opening thought right away cuts perceived latency dramatically instead of waiting for a full paragraph.
 - **Single `Esc` vs double `Esc`:** Single `Esc` inside the Voice Companion box stops speech and clears the queue. Double `Esc` stops Skydive itself. Keeping that boundary clear prevents accidentally killing your session when you only want it to pause talking.
 - **Short sentences without markdown:** At 1.5x to 1.75x speed, markdown symbols, URLs, and long nested clauses sound rough. Writing for the ear keeps Kokoro natural and crisp.
+- **Coding agent handoff:** Clicking around terminals or editors inside Skydive burns shared weekly visual quota fast. Handing coding, git, and scripting tasks straight to your coding agent keeps Skydive fast and cheap.

@@ -24,6 +24,30 @@ The local Usage & Auto-Idle page at `http://127.0.0.1:8765/usage` lets you:
 
 ---
 
+## Installing with an AI Agent
+
+If you hand this repo link to an AI coding agent (Claude Code, Codex, Cursor, etc.), it can install and wire up the whole stack for you:
+
+1. **Core Voice Companion + Auto-Idle Saver (required):**
+   - Ensure Xcode Command Line Tools (`xcode-select --install`) and Python 3.10 to 3.13 (`brew install python@3.12`) are installed.
+   - Clone into `~/skydive-mods` and run `./scripts/setup_kokoro.sh` (creates `.venv`, installs pinned `kokoro-onnx` packages, downloads + SHA-256 verifies ~337 MB Kokoro v1.0 models, and builds + signs the 3 native Swift binaries).
+   - Start with `./scripts/start.sh`.
+2. **Hammerspoon Mods (optional, needed for auto-idle auto-stop, one-button toggle, Spotify ducking, and drawing):**
+   - Install with `brew install --cask hammerspoon` (or from [hammerspoon.org](https://www.hammerspoon.org/)).
+   - Add the snippet from `hammerspoon/init_example.lua` to `~/.hammerspoon/init.lua` and reload Hammerspoon.
+   - Have the user grant Hammerspoon **Accessibility** (and **Screen Recording** if using blue-pointer drawing) in System Settings -> Privacy & Security.
+3. **DoubleMouse (optional, only if you want a 2nd mouse for pointing/drawing while Skydive drives your main cursor):**
+   - Open-source macOS app (`com.franxc.doublemouse`). Download the latest release from [github.com/franciscoxc/DoubleMouse/releases/latest](https://github.com/franciscoxc/DoubleMouse/releases/latest) (site: [franxc.com/doublemouse](https://franxc.com/doublemouse/)) and install `DoubleMouse.app` to `/Applications/DoubleMouse.app`.
+   - Have the user grant DoubleMouse **Accessibility** and **Input Monitoring** permissions on first launch.
+4. **Skydive Custom Instructions:**
+   - Copy the starter prompt from `docs/skydive-custom-instructions.md` into **ChatGPT -> Settings -> Integrations -> Skydive -> Custom instructions -> Edit**.
+5. **Voice Barge-In (optional):**
+   - Check **Voice barge-in** in the Voice Companion window and click Allow on the macOS **Microphone** permission prompt.
+
+*(Agents: always confirm with the user before installing apps or changing macOS permissions, and never auto-grant privacy prompts.)*
+
+---
+
 ## Quick Start (Voice Companion + Auto-Idle Recorder)
 
 ### Requirements
@@ -109,7 +133,7 @@ Copy the snippet from [hammerspoon/init_example.lua](hammerspoon/init_example.lu
 - Tune the factor with `SKYDIVE_SPOTIFY_DUCK_FACTOR=0.75` or disable with `SKYDIVE_SPOTIFY_DUCK=0`.
 
 ### 3. DoubleMouse Blue-Pointer Hold-to-Draw (`hammerspoon/blue_pointer_draw.lua`)
-- If you use [DoubleMouse](https://doublemouse.app/) with a second mouse to point while Skydive drives your main cursor, hold `F19` (configurable) to draw smooth fading red strokes along the blue pointer, and release to stop.
+- If you use [DoubleMouse](https://github.com/franciscoxc/DoubleMouse) ([site](https://franxc.com/doublemouse/)) with a second mouse to point while Skydive drives your main cursor, hold `F19` (configurable) to draw smooth fading red strokes along the blue pointer, and release to stop.
 - Never moves the system mouse, never sends mouse clicks, and swallows the draw key inside `kCGSessionEventTap` before Skydive's keyboard interruption listener sees it.
 - Outside DoubleMouse mode, tapping the same key toggles normal click-drag screen drawing.
 
